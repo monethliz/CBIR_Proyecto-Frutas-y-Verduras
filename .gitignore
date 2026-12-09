@@ -4,7 +4,12 @@ __pycache__/
 venv/
 artifacts/
 data/
+build/
+dist/
+Entregable_CBIR_Frutas/
+*.spec
 *.pt
 *.pth
+*.zip
 .DS_Store
 Thumbs.db

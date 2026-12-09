@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
 )
 
 from Modelo.cbir_model import SUPPORTED_BACKBONES
+from Modelo.paths import get_app_dir
 from Modelo.trainer import TrainingConfig
 
 
@@ -58,9 +59,12 @@ class TrainingTab(QWidget):
         path_row = QHBoxLayout()
         self.dataset_edit = QLineEdit()
         self.dataset_edit.setPlaceholderText("Selecciona la carpeta raíz con train / validation / test...")
-        default_ds = Path(r"C:\Users\Lizeth\Downloads\dataset")
-        if default_ds.is_dir():
-            self.dataset_edit.setText(str(default_ds))
+        default_ds = get_app_dir() / "data"
+        try:
+            if default_ds.is_dir():
+                self.dataset_edit.setText(str(default_ds))
+        except OSError:
+            pass
         path_row.addWidget(self.dataset_edit, stretch=1)
 
         btn_browse = QPushButton("Explorar...")

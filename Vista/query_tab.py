@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 from Modelo.cbir_index import MatchItem, RetrievalResult
 from Modelo.dataset import load_rgb_image
 from Modelo.eda import VALID_IMAGE_EXTS
+from Modelo.paths import get_app_dir, resolve_asset_path
 
 
 def _load_qpixmap(path: str | Path, max_w: int, max_h: int) -> QPixmap:
@@ -261,7 +262,7 @@ class QueryTab(QWidget):
         ckpt, _ = QFileDialog.getOpenFileName(
             self,
             "Seleccionar checkpoint de modelo (.pt)",
-            "artifacts",
+            str(get_app_dir() / "artifacts"),
             "PyTorch Checkpoint (*.pt)",
         )
         if not ckpt:
@@ -338,6 +339,7 @@ class QueryTab(QWidget):
             item = self.probs_container.takeAt(0)
             w = item.widget()
             if w:
+                w.setParent(None)
                 w.deleteLater()
 
         for cls_name, prob in result.top_probabilities:
@@ -359,6 +361,7 @@ class QueryTab(QWidget):
             item = self.gallery_grid.takeAt(0)
             w = item.widget()
             if w:
+                w.setParent(None)
                 w.deleteLater()
 
         cols = 3
@@ -369,6 +372,7 @@ class QueryTab(QWidget):
     def _create_match_card(self, rank: int, match: MatchItem) -> QFrame:
         card = QFrame()
         card.setObjectName("CardFrame")
+        card.setMinimumHeight(205)
         vbox = QVBoxLayout(card)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(4)
@@ -376,9 +380,10 @@ class QueryTab(QWidget):
         thumb = QLabel()
         thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
         thumb.setFixedSize(155, 130)
-        if Path(match.path).is_file():
+        resolved = resolve_asset_path(match.path)
+        if resolved.is_file():
             try:
-                thumb.setPixmap(_load_qpixmap(match.path, 150, 125))
+                thumb.setPixmap(_load_qpixmap(resolved, 150, 125))
             except Exception:
                 thumb.setText("Error al cargar")
         else:

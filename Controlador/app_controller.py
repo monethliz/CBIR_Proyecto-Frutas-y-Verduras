@@ -8,6 +8,7 @@ from PyQt6.QtCore import QObject, pyqtSignal
 
 from Modelo.cbir_index import CBIRIndex
 from Modelo.cbir_model import FruitVegCBIRModel, load_checkpoint
+from Modelo.paths import get_app_dir
 from Modelo.trainer import TrainingConfig
 
 from .workers import EDAWorker, IndexWorker, TrainWorker
@@ -75,9 +76,9 @@ class AppController(QObject):
             "metrics": self.model_metadata.get("metrics", {}),
         }
 
-    def auto_load_latest_artifacts(self, artifacts_root: str | Path = "artifacts") -> bool:
+    def auto_load_latest_artifacts(self, artifacts_root: str | Path | None = None) -> bool:
         """Busca y carga automáticamente el checkpoint e índice CBIR más recientes si existen."""
-        root = Path(artifacts_root)
+        root = Path(artifacts_root) if artifacts_root is not None else (get_app_dir() / "artifacts")
         if not root.is_dir():
             return False
 

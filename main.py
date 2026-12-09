@@ -13,10 +13,24 @@ Uso alternativo por consola (CLI):
 
 from __future__ import annotations
 
+import os
 import sys
 
 
+def _prepare_runtime_environment() -> None:
+    """Ajusta directorio de trabajo y flujos estándar cuando corre como .exe windowed."""
+    from Modelo.paths import get_app_dir
+
+    if getattr(sys, "frozen", False):
+        os.chdir(get_app_dir())
+        if sys.stdout is None:
+            sys.stdout = open(os.devnull, "w", encoding="utf-8")
+        if sys.stderr is None:
+            sys.stderr = open(os.devnull, "w", encoding="utf-8")
+
+
 def launch_gui() -> None:
+    _prepare_runtime_environment()
     from PyQt6.QtWidgets import QApplication
 
     from Controlador.app_controller import AppController
